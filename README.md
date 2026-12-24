@@ -84,15 +84,14 @@ The pipeline runs in four numbered steps (`scripts/`). Pass a GPU index as the
 first argument.
 
 ```bash
-# 1) Build meta-graphs from the raw CSVs (omit the names to build every dataset)
+# 1) Build meta-graphs from the raw CSVs
 bash scripts/step1_build_metagraphs.sh 0 16 bbbp
-#    -> outputs/graphs/<ds>_graphs.pkl
 
-# 2) Generate train/val/test splits for a new seed (optional; seed 42 is shipped)
+# 2) Generate train/val/test splits for a new seed
 bash scripts/step2_generate_splits.sh 7
 
-# 3) Pre-train the GraphGPS encoder on ZINC250K (optional)
-bash scripts/step1_build_metagraphs.sh 0 16 zinc250k   # required input for step 3
+# 3) Pre-train the GraphGPS encoder on ZINC250K
+bash scripts/step1_build_metagraphs.sh 0 16 zinc250k
 bash scripts/step3_pretrain.sh 0
 #    -> outputs/pretrain/pretrained_gps_epoch50.pt
 
@@ -102,9 +101,9 @@ bash scripts/step4_finetune.sh 0 BBBP random
 #    SPLIT   in {random, scaffold}
 ```
 
-Step 4 defaults to the released encoder `checkpoints/pretraining/MAGNET_model.pt`
-and the hyperparameters in `configs/downstream_defaults.yaml`; both can be
-overridden (`--pretrained-path`, `--lr`, `--output-dir`, …).
+Steps 2 and 3 are optional — the seed-42 splits and the pre-trained encoder are
+shipped, and step 4 picks them up along with `configs/downstream_defaults.yaml`.
+Override with `--pretrained-path`, `--lr`, `--output-dir`.
 
 ---
 
