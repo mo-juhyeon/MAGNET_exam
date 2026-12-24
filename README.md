@@ -95,10 +95,6 @@ bash scripts/step3_pretrain.sh 0
 bash scripts/step4_finetune.sh 0 BBBP random
 ```
 
-The pipeline runs in four numbered steps; pass a GPU index as the first argument.
-Steps 2 and 3 are optional — the seed-42 splits and the pre-trained encoder are
-shipped, and step 4 uses them by default.
-
 ---
 
 ## Project layout
