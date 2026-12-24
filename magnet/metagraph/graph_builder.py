@@ -67,10 +67,11 @@ def calculate_overlap_weights(brics_translation_matrix, jt_translation_matrix, m
         frag_atoms_a_arr = np.array([fragment_atom_a.get(i, 1) for i in indices_a])
         frag_atoms_b_arr = np.array([fragment_atom_b.get(i, 1) for i in indices_b])
 
+        # Normalize each overlap by the size of the source fragment for that direction.
         normalized_a_to_b = overlap_df.values / frag_atoms_a_arr[:, None]  # (num_a, num_b)
         normalized_b_to_a = overlap_df.values.T / frag_atoms_b_arr[:, None]  # (num_b, num_a)
 
-        adjacency_df.iloc[0:num_a, num_a:total_nodes] = normalized_a_to_b   # no 3-decimal rounding
+        adjacency_df.iloc[0:num_a, num_a:total_nodes] = normalized_a_to_b
         adjacency_df.iloc[num_a:total_nodes, 0:num_a] = normalized_b_to_a
 
         return adjacency_df

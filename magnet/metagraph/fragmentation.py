@@ -359,12 +359,12 @@ def tree_decomp(mol):
         cnei = nei_list[atom]
         bonds = [c for c in cnei if len(cliques[c]) == 2]
         rings = [c for c in cnei if len(cliques[c]) > 4]
-        if len(bonds) > 2 or (len(bonds) == 2 and len(cnei) > 2): #In general, if len(cnei) >= 3, a singleton should be added, but 1 bond + 2 ring is currently not dealt with.
+        if len(bonds) > 2 or (len(bonds) == 2 and len(cnei) > 2): # One bond clique and two ring cliques do not trigger a singleton junction.
             cliques.append([atom])
             c2 = len(cliques) - 1
             for c1 in cnei:
                 edges[(c1,c2)] = 1
-        elif len(rings) > 2: #Multiple (n>2) complex rings
+        elif len(rings) > 2: # Add a singleton when the atom belongs to at least three ring cliques of size five or more.
             cliques.append([atom])
             c2 = len(cliques) - 1
             for c1 in cnei:
@@ -394,7 +394,7 @@ def cliques_to_smiles(mol, cliques):
     smiles_list = []
     for clique in cliques:
         atom_indices = list(clique)
-        atom_indices.sort()  # Sort atom indices
+        atom_indices.sort()
         emol = Chem.EditableMol(Chem.Mol())
 
         idx_map = {}

@@ -201,7 +201,8 @@ def evaluate_checkpoint(args, checkpoint):
     D = MoleculeDatasetBuilder(hp, np.sort(te_i), df, args.graph_pkl, args.feature_cache_dir, args.split_frame or None)
     test_g = D.make(te_rows, None)                         # labels stay outside the graphs
     model, _ = build_model(hp, args.pretrained_path, device, seed, skip_pretrain=True,
-                           weights_replaced=True)          # every tensor is replaced below
+                           # Keep the weights from the configured ChemBERTa revision if the frozen encoder is omitted.
+                           weights_replaced=True)
     apply_mode(model, mode)
     load_info = load_finetuned_state(model, {k: v.to(device) for k, v in saved['model_state_dict'].items()},
                                      ft_mode=mode)

@@ -52,7 +52,7 @@ def scaffold_split_indices(
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Split row indices by Murcko scaffold, so molecules sharing a scaffold stay in one part.
 
-    Greedy allocation from chemprop; balanced=True puts the large scaffold groups in train first.
+    Use Chemprop's greedy allocation. With balanced=True, process large scaffold groups first.
     Returns (train_idx, val_idx, test_idx).
     """
     if not (len(sizes) == 3 and np.isclose(sum(sizes), 1)):
@@ -68,7 +68,7 @@ def scaffold_split_indices(
 
     random = Random(seed)
 
-    if balanced:  # Put stuff that's bigger than half the val/test size into train, rest just order randomly
+    if balanced:  # Shuffle large and small scaffold groups separately, then process large groups first.
         index_sets = list(scaffold_to_indices.values())
         big_index_sets = []
         small_index_sets = []

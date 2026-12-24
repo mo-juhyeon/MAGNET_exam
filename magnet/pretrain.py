@@ -432,7 +432,7 @@ def train_epoch(model, loader, optimizer, contrastive_loss_fn, property_loss_fn,
         smiles_graph_loss = torch.tensor(0.0, device=device)
         if smiles_encoder is not None and smiles_graph_loss_fn is not None:
             valid_indices = [i for i, s in enumerate(smiles_list) if s is not None]
-            if len(valid_indices) > 1:  # Need at least 2 samples for contrastive
+            if len(valid_indices) > 1:  # Compute the alignment loss only with at least two valid SMILES-graph pairs.
                 valid_smiles = [smiles_list[i] for i in valid_indices]
 
                 smiles_emb = smiles_encoder(valid_smiles, device)
@@ -531,7 +531,7 @@ def validate(model, loader, contrastive_loss_fn, property_loss_fn, device, prope
 
 
 def _gps_state(model):
-    """GPS backbone only (the format the downstream code loads as pretrained_gps.pt)."""
+    """Return the graph encoder weights without the pre-training heads."""
     return {k[4:]: v.detach().cpu().clone() for k, v in model.state_dict().items() if k.startswith('gps.')}
 
 
@@ -555,7 +555,7 @@ def pretrain(model, train_loader, valid_loader, optimizer, scheduler,
     """Pre-training loop: graph-graph contrastive + descriptor regression + SMILES-graph alignment.
 
     Writes pretrained_gps.pt (minimum validation loss), pretrained_gps_epoch{E}.pt for E in save_epochs and
-    checkpoint_latest.pt for --resume.  early_stop=False runs every epoch, still tracking the best."""
+    checkpoint_latest.pt for --resume.  The stop_after limit still applies when early_stop=False."""
     import json
     print("=" * 60)
     print("Unified Pretraining: Graph-Graph + Property + SMILES-Graph")

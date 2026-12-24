@@ -495,10 +495,9 @@ def hp_from_args(args):
 
 
 class RunLog:
-    """One plain-text log per dataset and split, appended seed by seed.
+    """Write a line-buffered text log for each dataset and split.
 
-    Written line by line in `key=value` form, so a crashed run still leaves its log and re-running a seed
-    appends instead of overwriting.
+    By default, append each run to the existing log.
     """
 
     def __init__(self, path, mode='a'):
