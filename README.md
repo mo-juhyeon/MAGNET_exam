@@ -80,8 +80,7 @@ data/
 
 We used ZINC250K for pre-training and ten benchmark datasets from MoleculeNet
 for downstream evaluation. Please cite the original data sources when using
-these datasets. Split indices follow the molecule ordering after preprocessing,
-not original CSV rows.
+these datasets.
 
 ---
 
