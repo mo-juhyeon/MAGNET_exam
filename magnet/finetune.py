@@ -75,8 +75,9 @@ class GPSForFinetuning(nn.Module):
       graph embedding          256D  (GPS hidden dim, mean pooling over the fragment nodes)
       whole-molecule vector    932D  = 548D RDKit-derived features || 384D ChemBERTa CLS of the whole SMILES,
                                        optionally projected to smiles_proj_dim
-      fusion                          SMILES vector projected and added to the graph embedding, residual + LN
-      head input               256D + (smiles_proj_dim or 932D)
+      fusion                          LayerNorm(graph_emb + molecular_update)
+      head input               fused graph embedding concatenated with smiles_emb
+                               (256D + (smiles_proj_dim or 932D))
     """
 
     def __init__(self, node_dim=932, hidden_dim=256, smiles_dim=0, num_layers=2,
@@ -258,7 +259,7 @@ def freeze_eval(model, mode):
         mods[name].eval()
 
 def build_model(hp, pretrained_path, device, run_seed, skip_pretrain=False, weights_replaced=False):
-    """Initialize the model and load the pre-trained encoder using a fixed random seed."""
+    """Initialize the model with run_seed and load the pre-trained graph encoder unless skip_pretrain is set."""
     from transformers import AutoModel
     random.seed(run_seed)
     np.random.seed(run_seed)
@@ -365,8 +366,9 @@ class MoleculeDatasetBuilder:
         return gs
 
 def train_epoch(model, loader, opt, crit, device, sch, task, grad_clip=1.0):
-    """classification: masked mean of the element-wise weighted BCE; regression: Huber on the masked cells.
-    Grad clip 1.0, scheduler stepped per batch."""
+    """Compute weighted binary cross-entropy for classification or Huber loss for regression using observed
+    labels only.  Clip the gradient norm to grad_clip (default 1.0) and advance the scheduler after each
+    optimizer step."""
     model.train()
     tot = 0.0
     for batch in loader:
@@ -559,7 +561,7 @@ def run(args, provenance, seed):
 
     scaler, y_in = None, y_tr
     if task == 'regression' and hp['normalize_regression']:
-        scaler = fit_label_scaler(y_tr)                   # TRAIN rows only
+        scaler = fit_label_scaler(y_tr)                   # Fit the scaler on training targets only.
         y_in = scaler.transform(y_tr.astype(np.float32).reshape(-1, 1)).reshape(y_tr.shape)
 
     fit_g = D.make(tr_rows, y_in)

@@ -9,8 +9,8 @@ from .parallel import parallel_map, DEFAULT_WORKERS
 def prepare_fragmented_dataset(name, config=None, workers=DEFAULT_WORKERS):
     """Return filtered molecules, records, fragments and exclusions.
 
-    df        : the filtered frame -- positional index 0..n-1, source_row_id kept from the raw CSV.  Every
-                later step (graphs, labels, splits, node features) addresses rows of THIS frame.
+    df        : filtered rows indexed from 0 to n - 1.  Graphs, labels, splits and node features use
+                this order.  source_row_id identifies the original CSV row.
     records   : the prepared parent mol per row of df
     fragments : {scheme: [atom-index tuples]} per row of df
     removed   : exclusions with their reason (invalid_smiles, downstream_overlap, missing_scheme_fragments)
@@ -26,7 +26,7 @@ def prepare_fragmented_dataset(name, config=None, workers=DEFAULT_WORKERS):
     def fragment_one(pos):
         try:
             fragments = fragment_molecule(records[pos], strict_coverage=False, require_three_schemes=True)
-            merge_groups(fragments)          # same-scheme duplicates raise here
+            merge_groups(fragments)          # Reject duplicate atom sets within a single view.
             return fragments, None
         except MissingSchemeFragments as e:
             return None, e.empty_schemes

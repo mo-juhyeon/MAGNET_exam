@@ -53,17 +53,20 @@ def load_graphs(graph_pkl, dataset, aggregation, parts, split_frame=None):
 
 
 def whole548(dataset, smiles_all, rows, cache_dir):
-    """548D whole-molecule features of `rows`, from the cache keyed by the FULL filtered SMILES list."""
+    """Return 548-dimensional molecular features for the selected rows.
+
+    The cache key includes the full list of filtered SMILES.
+    """
     cache_dir.mkdir(parents=True, exist_ok=True)
     emb = whole_molecule_548d(smiles_all, cache_dir / f'{dataset}_whole_548d.pt')
     return emb[np.asarray(rows)].numpy().astype(np.float32)
 
 
 def attach_smiles_inputs(graphs, whole, smiles, model_name, revision, max_length=128):
-    """whole_mol_emb (548D) + ChemBERTa input_ids / attention_mask on each graph.
+    """Attach 548-dimensional whole-molecule features, token IDs and attention masks to each graph.
 
-    Only the tokens are attached, not the embedding: the 384D CLS is computed inside the model at every
-    step, which is what makes the ChemBERTa branch trainable in ft_mode=full.  It is not a frozen cache.
+    The model computes the 384-dimensional ChemBERTa CLS embedding during the forward pass, allowing
+    ChemBERTa to be fine-tuned in full mode.
     """
     from transformers import AutoTokenizer
     tok = AutoTokenizer.from_pretrained(model_name, revision=revision)

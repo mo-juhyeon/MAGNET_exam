@@ -40,7 +40,7 @@ def index_translation_matrices(graph_data, brics_translation_matrix, jt_translat
         for i, matrix in enumerate(matrices):
             num_columns = matrix.shape[1]
             num_index = range(column_counter, column_counter + num_columns)
-            matrix.columns = num_index  # Assign new columns
+            matrix.columns = num_index
             column_counter += num_columns
     return brics_translation_matrix_index, jt_translation_matrix_index, murcko_translation_matrix_index
 

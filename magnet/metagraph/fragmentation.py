@@ -68,7 +68,7 @@ def murcko_fragments(parent_mol):
 
 def jt_fragments(parent_mol):
     """Junction Tree cliques: non-ring bonds, SSSR rings (merged when sharing >2 atoms), singleton junction atoms.
-    The Junction Tree edges themselves are not used by MAGNET and are not computed."""
+    This function returns the cliques as lists of atom indices without constructing tree edges."""
     mol = Chem.Mol(parent_mol)
     n_atoms = mol.GetNumAtoms()
     if n_atoms == 1:
@@ -375,7 +375,7 @@ def tree_decomp(mol):
                     c1,c2 = cnei[i],cnei[j]
                     inter = set(cliques[c1]) & set(cliques[c2])
                     if edges[(c1,c2)] < len(inter):
-                        edges[(c1,c2)] = len(inter) #cnei[i] < cnei[j] by construction
+                        edges[(c1,c2)] = len(inter)  # Store each clique pair with the smaller index first.
 
     edges = [u + (MST_MAX_WEIGHT-v,) for u,v in edges.items()]
     if len(edges) == 0:
@@ -417,7 +417,7 @@ def cliques_to_smiles(mol, cliques):
 
 def is_fused_ring_fragment(mol):
     """
-    Check if fragment contains fused rings (more than one ring sharing atoms).
+    Check whether any two rings in the fragment share at least two atoms.
     """
     ring_info = mol.GetRingInfo()
     rings = ring_info.AtomRings()

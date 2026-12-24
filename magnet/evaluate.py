@@ -73,7 +73,8 @@ def hp_with_checkpoint(args, hp, saved, ckpt_path):
 def identify_checkpoint(args, saved, mode):
     """Validate checkpoint identity against the metadata the run recorded in it.
 
-    Returns (mismatch, info, seed); a non-empty mismatch means the checkpoint is for another run.
+    Return (mismatch, info, seed).  The mismatch list records missing metadata and discrepancies with the
+    requested run or data split.
     """
     want_ds, want_sp = args.dataset_name, args.split_type
     aliases = {'run_seed': ('run_seed', 'seed')}
@@ -120,8 +121,8 @@ def identify_checkpoint(args, saved, mode):
 
 
 def all_metrics(P, Y, task):
-    """Classification: macro AUROC / AUPRC over evaluable tasks. Regression: RMSE / MAE pooled over
-    labelled cells. Identical rules to the project's reported metrics."""
+    """For classification, compute the macro means of ROC-AUC and average precision (auprc) over tasks with
+    both positive and negative labels.  For regression, compute RMSE and MAE over all observed targets."""
     from sklearn.metrics import roc_auc_score, average_precision_score
     P = np.asarray(P, dtype=float)
     Y = np.asarray(Y, dtype=float)

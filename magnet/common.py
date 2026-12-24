@@ -16,12 +16,12 @@ from .metagraph import node_features as _nf   # noqa: E402
 from .metagraph import pos_encoding as _pe  # noqa: E402
 from .conf import CHEMBERTA_MODEL, CHEMBERTA_REVISION  # noqa: E402
 
-DESCRIPTOR_DIM = _nf.FEATURE_DIM                                  # 548D RDKit block (512 of them Morgan bits)
+DESCRIPTOR_DIM = _nf.FEATURE_DIM                                  # 36 RDKit descriptors and 512 Morgan fingerprint bits.
 
 
 def atomic_torch_save(obj, path):
     path = Path(path)
-    tmp = path.with_name(f'{path.name}.tmp.{os.getpid()}')   # per process: parallel jobs never share a temp file
+    tmp = path.with_name(f'{path.name}.tmp.{os.getpid()}')   # Use a process-specific temporary file for concurrent writes.
     torch.save(obj, tmp)
     os.replace(tmp, path)
 

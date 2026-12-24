@@ -41,7 +41,7 @@ class CandidateCheck:
 
 
 def _decomposition():
-    """The decomposition module, imported lazily so that forked workers inherit it already loaded."""
+    """Return the fragmentation module used to generate candidate SMILES."""
     from . import fragmentation as gc
     return gc
 

@@ -33,9 +33,9 @@ class DegreeEncoder(nn.Module):
 
 
 class LapPEEncoder(nn.Module):
-    """
-    Laplacian Positional Encoding Encoder
-    Projects eigenvectors to embedding dimension with optional sign-flip augmentation
+    """Project Laplacian eigenvectors into the node embedding space.
+
+    FragmentGPS.forward applies random sign flips during training before this projection.
     """
     def __init__(self, pe_dim, emb_dim, num_layers=2):
         super().__init__()
@@ -200,7 +200,7 @@ class FragmentGPS(nn.Module):
     def forward(self, data):
         """Pooled graph embedding [B, hidden_dim], or [B, output_dim] when an output head is set.
 
-        Node-level embeddings come from get_node_embeddings(), not from here.
+        Use get_node_embeddings() for node-level embeddings.
         """
         x = data.x
         edge_index = data.edge_index

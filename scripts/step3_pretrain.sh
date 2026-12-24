@@ -1,7 +1,6 @@
 #!/bin/bash
 # Self-supervised pre-training of the MAGNET encoder on ZINC250K.
-# The scheduler horizon is 100 epochs while training stops at epoch 50, which is the
-# released encoder; --pre-epochs 50 would be a different schedule.
+# The released MAGNET encoder was saved at epoch 50.
 # Usage: bash scripts/step3_pretrain.sh [GPU]
 set -e
 GPU=${1:-0}

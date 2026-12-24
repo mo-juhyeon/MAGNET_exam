@@ -176,7 +176,7 @@ DESCRIPTOR_CACHE_POLICY = 'rdkit19_raw'
 
 
 def atomic_torch_save(obj, path):
-    """write to a per-process temporary file, then rename: an interrupted save never replaces a good file."""
+    """Write to a process-specific temporary file, then atomically replace the destination."""
     path = Path(path)
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     try:
@@ -226,13 +226,14 @@ def raw_descriptors(smiles_list, cache_path):
         raise ValueError("invalid raw descriptor table")
     if cache_path is not None:
         cache_path.parent.mkdir(parents=True, exist_ok=True)
-        atomic_torch_save({'key': key, 'raw': raw}, cache_path)   # per-process tmp + rename
+        atomic_torch_save({'key': key, 'raw': raw}, cache_path)
         print(f"RDKit 19D raw descriptors cached: {cache_path}")
     return raw
 
 
 class GPSForPretrainingWithProperty(nn.Module):
-    """GPS model with Projection Head for contrastive + Property Prediction Head"""
+    """GPS encoder with separate projection heads for graph-graph contrastive learning and SMILES-graph
+    alignment, plus a molecular descriptor prediction head."""
     def __init__(
         self,
         node_dim=932,
@@ -401,11 +402,12 @@ def train_epoch(model, loader, optimizer, contrastive_loss_fn, property_loss_fn,
                 device, epoch, property_weight=0.3,
                 smiles_encoder=None, smiles_graph_loss_fn=None, smiles_graph_weight=0.3,
                 gg_weight=0.1, clip_params=None):
-    """Train one epoch with combined contrastive + property + SMILES-Graph loss"""
+    """Train for one epoch using graph-graph contrastive learning, descriptor prediction and optional
+    SMILES-graph alignment."""
     model.train()
     if smiles_encoder is not None:
         smiles_encoder.train()
-        smiles_encoder.bert.eval()   # frozen ChemBERTa: no dropout (only the projection head trains)
+        smiles_encoder.bert.eval()   # Keep the frozen ChemBERTa backbone in eval mode while training its projection head.
 
     total_loss = 0
     total_contrastive = 0
@@ -793,7 +795,7 @@ def main():
     contrastive_loss_fn = ContrastiveLoss(temperature=args.temperature)
     property_loss_fn = PropertyPredictionLoss()
 
-    run_config = {   # what a resumed run must share with the checkpoint
+    run_config = {   # Check these settings against the checkpoint when resuming training.
         'seed': args.seeds,
         'graphs_smiles': list(smiles_list),
         'n_graphs': len(pre_graphs),

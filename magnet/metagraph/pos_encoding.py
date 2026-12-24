@@ -38,7 +38,7 @@ def compute_laplacian_pe(data, max_freqs=MAX_FREQS, eigvec_norm=EIGVEC_NORM):
         return data
     edge_index_lap, edge_weight = get_laplacian(edge_index, normalization='sym', num_nodes=num_nodes)
     L = to_scipy_sparse_matrix(edge_index_lap, edge_weight, num_nodes)
-    EigVals, EigVecs = np.linalg.eigh(L.toarray())          # raises on failure (no zero fallback)
+    EigVals, EigVecs = np.linalg.eigh(L.toarray())          # Propagate eigendecomposition errors to the caller.
     EigVals = torch.from_numpy(EigVals).float()
     EigVecs = torch.from_numpy(EigVecs).float()
     idx = EigVals.argsort()

@@ -8,10 +8,9 @@ from typing import Sequence, Tuple, Optional
 from sklearn.model_selection import train_test_split
 
 def target_columns(dataset_name, df):
-    """Label columns of a dataset, read from configs/datasets.yaml; [] if it is not defined there.
+    """Return the label columns specified by configs/datasets.yaml.
 
-    The same list drives the meta-graph build, the stratification here and fine-tuning, so a dataset cannot
-    be split on one set of labels and trained on another.
+    Return an empty list if the dataset is not configured.
     """
     from ..data.datasets import load_config, dataset_spec, label_columns
     try:
@@ -32,7 +31,8 @@ def random_split_df(
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Randomly split row indices into (train, val, test) int64 arrays; sizes must sum to 1.
 
-    stratify=True stratifies on target_list -- the label vector for classification, qcut bins for regression.
+    With stratify=True, use class labels for single-task classification and reduce multi-task labels with
+    stratify_reduce (default "any").  For regression, use quantile bins of the first target.
     """
 
     assert len(sizes) == 3, "sizes must be a 3-tuple (train, val, test)."
@@ -171,10 +171,7 @@ def save_split_indices(name, train_idx, val_idx, test_idx, seed, split_type, dir
           f"(train={train_idx.size}, val={val_idx.size}, test={test_idx.size})")
 
 def load_all_in_one_pickle(pickle_path):
-    """
-    Load the pickle at the given path and
-    return every object stored in it.
-    """
+    """Load the graph bundle from pickle_path."""
     if not os.path.exists(pickle_path):
         raise FileNotFoundError(
             f"graph bundle not found: {pickle_path}. Run scripts/step1_build_metagraphs.sh first.")

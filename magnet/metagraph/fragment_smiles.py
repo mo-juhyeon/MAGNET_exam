@@ -33,7 +33,7 @@ class NodeSmilesResult:
     cut_bonds: int = 0
     stereo_preserved: int = 0     # parent stereo elements kept with the parent configuration
     stereo_cut_loss: int = 0      # parent stereo elements not definable in the node string
-    source: Optional[str] = None  # SCHEME_CANDIDATE / PARENT_RECOVERY for OK nodes
+    source: Optional[str] = None  # Source of the validated SMILES (SCHEME_CANDIDATE or a PARENT_RECOVERY variant).
     recovery: Optional[object] = None   # CandidateCheck of the parent re-extraction, if attempted
 
 
@@ -91,9 +91,11 @@ def _is_brics_charge_loss(parent, atom_ids, checks):
 
 
 def _charge_h_lost(parent, atom_ids, smiles):
-    """Elements, isotopes, aromaticity, connectivity and bond types equal under a correspondence; formal charges
-    differ on at least one atom; on atoms with no cut bond the H count differs only where the charge differs too
-    (the fused-ring rebuild drops [OH+] -> [O], [NH2+] -> N, [SH+] -> [S] together with the metal's charge)."""
+    """Check for a formal charge difference at one or more mapped atoms.
+
+    Elements, isotopes, aromaticity, connectivity and bond types must match.  At atoms without a cut bond,
+    hydrogen counts may differ only if the charge also differs.
+    """
     diff = atom_differences(parent, atom_ids, smiles, ignore_charge=True)
     if not diff:
         return False
