@@ -80,9 +80,6 @@ indices follow the molecule ordering after preprocessing, not original CSV rows.
 
 ## Run
 
-The pipeline runs in four numbered steps (`scripts/`). Pass a GPU index as the
-first argument.
-
 ```bash
 # 1) Build meta-graphs from the raw CSVs
 bash scripts/step1_build_metagraphs.sh 0 16 bbbp
@@ -98,9 +95,11 @@ bash scripts/step3_pretrain.sh 0
 bash scripts/step4_finetune.sh 0 BBBP random
 ```
 
-Steps 2 and 3 are optional — the seed-42 splits and the pre-trained encoder are
-shipped, and step 4 picks them up along with `configs/downstream_defaults.yaml`.
-Override with `--pretrained-path`, `--lr`, `--output-dir`.
+The pipeline runs in four numbered steps (`scripts/`); pass a GPU index as the
+first argument. Steps 2 and 3 are optional — the seed-42 splits and the
+pre-trained encoder are shipped, and step 4 picks them up along with
+`configs/downstream_defaults.yaml`. Override with `--pretrained-path`, `--lr`,
+`--output-dir`.
 
 ---
 
