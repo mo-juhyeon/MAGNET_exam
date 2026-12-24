@@ -99,8 +99,6 @@ bash scripts/step1_build_metagraphs.sh 0 16 zinc250k
 bash scripts/step3_pretrain.sh 0
 ```
 
-The pre-trained checkpoints are saved in `outputs/pretrain/`.
-
 ### 2. Downstream fine-tuning
 
 Build meta-graphs for the downstream dataset and fine-tune the pre-trained
