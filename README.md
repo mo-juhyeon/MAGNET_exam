@@ -93,12 +93,9 @@ bash scripts/step2_generate_splits.sh 7
 # 3) Pre-train the GraphGPS encoder on ZINC250K
 bash scripts/step1_build_metagraphs.sh 0 16 zinc250k
 bash scripts/step3_pretrain.sh 0
-#    -> outputs/pretrain/pretrained_gps_epoch50.pt
 
 # 4) Fine-tune on a downstream benchmark over 5 seeds (42-46)
 bash scripts/step4_finetune.sh 0 BBBP random
-#    DATASET in {BBBP, BACE, HIV, SIDER, ClinTox, Tox21, ToxCast, ESOL, FreeSolv, Lipo}
-#    SPLIT   in {random, scaffold}
 ```
 
 Steps 2 and 3 are optional — the seed-42 splits and the pre-trained encoder are
