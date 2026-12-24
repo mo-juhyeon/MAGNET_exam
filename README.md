@@ -66,7 +66,6 @@ data/
 │       ├── bbbp.csv  bace.csv  hiv.csv  sider.csv  clintox.csv
 │       ├── tox21.csv  toxcast.csv
 │       └── esol.csv  freesolv.csv  lipo.csv
-├── filtered_data/                # molecules retained after preprocessing
 └── splits/
     ├── random/<ds>-random-42.npz
     └── scaffold/<ds>-scaffold-42.npz
@@ -131,7 +130,7 @@ MAGNET/
 ├── scripts/                         # step1-4 pipeline
 ├── configs/                         # dataset definitions + downstream defaults
 ├── checkpoints/pretraining/         # released encoder + descriptor normalisation stats
-├── data/                            # raw CSVs, filtered data, split indices
+├── data/                            # raw CSVs + split indices
 ├── docs/Overview.png
 ├── requirements.txt
 ├── LICENSE
